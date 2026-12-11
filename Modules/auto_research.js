@@ -12,6 +12,10 @@
 var AutoResearch = class extends MultUtil {
     DEFAULT_ORDER = [
         'town_guard',
+        'archer',
+        'chariot',
+        'conscription',
+        'instructor',
         'booty',     
         'pottery',
         'architecture',
