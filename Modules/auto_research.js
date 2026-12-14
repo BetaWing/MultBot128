@@ -24,7 +24,7 @@ var AutoResearch = class extends MultUtil {
         'bireme',
         'colonize_ship',
         'ram',
-        'take over',
+        'take_over',
         'mathematics',
         'cartography',
         'set_sail',
