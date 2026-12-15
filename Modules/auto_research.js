@@ -23,6 +23,7 @@ var AutoResearch = class extends MultUtil {
         'building_crane',
         'bireme',
         'colonize_ship',
+        'small_transporter',
         'berth',
         'phalanx',
         'ram',
