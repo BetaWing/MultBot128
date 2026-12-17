@@ -231,7 +231,7 @@ var AutoTrain = class extends MultUtil {
     /* Niveis do lote minimo (ver minBatchRatio): 1=rapido (5%),
        2=padrao (10%, era 30% fixo antes), 3=lote grande (30%, o
        comportamento antigo pra quem preferir esperar lotes maiores). */
-    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.3 };
+    MIN_BATCH_LEVELS = { 1: 0.8, 2: 0.9, 3: 0.99 };
 
     _minBatchLevelFromRatio = ratio => {
         let best = 2, bestDiff = Infinity;
