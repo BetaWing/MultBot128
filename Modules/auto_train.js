@@ -613,8 +613,12 @@ var AutoTrain = class extends MultUtil {
             const count = this.getTroopCount(unit, town_id);
             if (count === 0) continue;
             if (count < 0) continue;
-            await this.ensureSpellBeforeTrain(type, town_id);
-            await this.buildPost(town_id, unit, count);
+            try {
+                await this.ensureSpellBeforeTrain(type, town_id);
+                await this.buildPost(town_id, unit, count);
+            } catch (err) {
+                console.warn('[AutoTrain] Aviso ao recrutar:', err);
+            }
             return true;
         }
         return 0;
@@ -656,13 +660,13 @@ var AutoTrain = class extends MultUtil {
         try {
             const res = await this.ajaxPostWithTimeout(endpoint, 'build', data);
             if (res && res.error) {
-                if (this.isResourceOrCapacityMessage(res.error)) {
-                    this._blockTrain(town_id, unit);
-                } else {
+                this._blockTrain(town_id, unit, 5 * 60 * 1000);
+                if (!this.isResourceOrCapacityMessage(res.error)) {
                     this.console.log('[AutoTrain] ' + this.t('error') + ': ' + res.error);
                 }
             }
         } catch (e) {
+            this._blockTrain(town_id, unit, 5 * 60 * 1000);
             this.console.log('[AutoTrain] ' + this.t('error') + ': ' + (e?.message ?? e));
         }
     };
@@ -674,14 +678,11 @@ var AutoTrain = class extends MultUtil {
 
     main = async () => {
         const towns = this.getActiveList?.() ?? [];
-        const tasks = [];
-
         for (const town_id of towns) {
             if (!uw.ITowns?.towns?.[town_id]) continue;
-            tasks.push(this.checkPolis('ground', town_id));
-            tasks.push(this.checkPolis('naval', town_id));
+            await this.checkPolis('ground', town_id);
+            await this.checkPolis('naval', town_id);
+            await new Promise(r => setTimeout(r, 300));
         }
-
-        await Promise.allSettled(tasks);
     };
 };
