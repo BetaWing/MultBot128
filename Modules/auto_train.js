@@ -549,9 +549,22 @@ var AutoTrain = class extends MultUtil {
 
     _hasPowerActive = (town_id, power_id) => {
         try {
+            const town = uw.ITowns?.towns?.[town_id] ?? uw.ITowns?.getTown?.(town_id);
+            const nowSec = Math.floor(Date.now() / 1000);
+            const townModels = town?.getCastedPowersCollection?.()?.models || [];
+            if (townModels.some(p => {
+                const a = p?.attributes || p;
+                return a?.power_id === power_id && (!a?.end_at || Number(a.end_at) > nowSec);
+            })) {
+                return true;
+            }
+
             const { fragments } = uw.MM.getFirstTownAgnosticCollectionByName('CastedPowers');
             const models = fragments?.[town_id]?.models ?? [];
-            return models.some(p => p.attributes?.power_id === power_id);
+            return models.some(p => {
+                const a = p?.attributes || p;
+                return a?.power_id === power_id && (!a?.end_at || Number(a.end_at) > nowSec);
+            });
         } catch (e) {
             return false;
         }
@@ -559,7 +572,24 @@ var AutoTrain = class extends MultUtil {
 
     _getGlobalFavor = (god) => {
         try {
-            return uw.ITowns.getCurrentTown()?.gods?.()?.[god]?.favor ?? 0;
+            if (!god) return 0;
+            const key = String(god).toLowerCase();
+            const godsAttr = uw.ITowns?.player_gods?.attributes;
+
+            if (godsAttr) {
+                const specificKey = `${key}_favor`;
+                if (typeof godsAttr[specificKey] !== 'undefined') {
+                    return Number(godsAttr[specificKey] || 0);
+                }
+                if (godsAttr[key] && typeof godsAttr[key].favor !== 'undefined') {
+                    return Number(godsAttr[key].favor || 0);
+                }
+                if (typeof godsAttr.favor !== 'undefined') {
+                    return Number(godsAttr.favor || 0);
+                }
+            }
+
+            return Number(uw.ITowns?.getCurrentTown()?.gods?.()?.[key]?.favor ?? 0);
         } catch (e) {
             return 0;
         }
@@ -572,27 +602,38 @@ var AutoTrain = class extends MultUtil {
         if (this._hasPowerActive(town_id, cfg.id)) return true;
         if (this._getGlobalFavor(cfg.god) < cfg.favorCost) return false;
 
-        const data = {
-            power_id: cfg.id,
-            town_id: town_id,
-            target_type: 'town',
-            target_id: town_id,
-        };
+        const townIdNum = Number(town_id);
 
-        try {
-            const res = await this.ajaxPostWithTimeout('frontend_bridge', 'execute', {
-                model_url: 'CastedPowers',
-                action_name: 'cast',
-                arguments: data,
-            });
-            if (res && !res.error) {
-                this.console.log(`[AutoTrain] Feitiço ${cfg.id} lançado na cidade ${uw.ITowns.towns[town_id].getName()}`);
-                return true;
+        return await new Promise((resolve) => {
+            try {
+                uw.gpAjax.ajaxPost('frontend_bridge', 'execute', {
+                    model_url: 'CastedPowers',
+                    action_name: 'cast',
+                    captcha: null,
+                    arguments: { power_id: cfg.id, target_id: townIdNum },
+                    town_id: townIdNum,
+                    nl_init: true,
+                }, true, {
+                    success: (_, resp) => {
+                        if (resp?.error) {
+                            this.console.log(`[AutoTrain] Erro ao lançar ${cfg.id}: ${resp.error}`);
+                            resolve(false);
+                            return;
+                        }
+                        this.console.log(`[AutoTrain] Feitiço ${cfg.id} lançado na cidade ${uw.ITowns.towns[townIdNum]?.getName?.() ?? townIdNum}`);
+                        resolve(true);
+                    },
+                    error: (_, resp) => {
+                        const errMsg = resp?.error || resp?.message || 'Falha no pedido de feitiço';
+                        this.console.log(`[AutoTrain] Erro ao lançar ${cfg.id}: ${errMsg}`);
+                        resolve(false);
+                    },
+                });
+            } catch (e) {
+                this.console.log(`[AutoTrain] Erro ao lançar ${cfg.id}: ${e?.message ?? e}`);
+                resolve(false);
             }
-        } catch (e) {
-            this.console.log(`[AutoTrain] Erro ao lançar ${cfg.id}:`, e?.message ?? e);
-        }
-        return false;
+        });
     };
 
     checkPolis = async (type, town_id) => {
