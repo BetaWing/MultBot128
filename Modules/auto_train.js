@@ -77,7 +77,8 @@ var AutoTrain = class extends MultUtil {
         this.shiftHeld = false;
         this._trainBlockedUntil = {};
 
-        this.interval = this.createGuardedInterval(this.main, this.getRandomDelay(1000, 10000));
+        const runMain = () => (typeof this.main === 'function' ? this.main() : Promise.resolve());
+        this.interval = this.createGuardedInterval(runMain, this.getRandomDelay(1000, 10000));
     }
 
     _trainKey(town_id, unit) {
@@ -97,7 +98,8 @@ var AutoTrain = class extends MultUtil {
 
     startInterval() {
         const randomDelay = this.getRandomDelay(1000, 10000);
-        this.interval = this.createGuardedInterval(this.main, randomDelay);
+        const runMain = () => (typeof this.main === 'function' ? this.main() : Promise.resolve());
+        this.interval = this.createGuardedInterval(runMain, randomDelay);
     }
 
     settings = () => {
@@ -368,7 +370,8 @@ var AutoTrain = class extends MultUtil {
         if (this._isWrongGodMythical(troop, town_id)) return;
 
         clearInterval(this.interval);
-        this.interval = this.createGuardedInterval(this.main, 2345);
+        const runMain = () => (typeof this.main === 'function' ? this.main() : Promise.resolve());
+        this.interval = this.createGuardedInterval(runMain, 2345);
 
         const { units } = uw.GameData;
         const { city_troops } = this;
@@ -454,7 +457,8 @@ var AutoTrain = class extends MultUtil {
         }
 
         clearInterval(this.interval);
-        this.interval = this.createGuardedInterval(this.main, 2345);
+        const runMain = () => (typeof this.main === 'function' ? this.main() : Promise.resolve());
+        this.interval = this.createGuardedInterval(runMain, 2345);
 
         this.updatePolisInSettings(town_id);
         this.storage.save('troops', this.city_troops);
@@ -666,5 +670,18 @@ var AutoTrain = class extends MultUtil {
     getActiveList = () => {
         if (!this.spell) return Object.keys(this.city_troops);
         return this.getPowerActive();
+    };
+
+    main = async () => {
+        const towns = this.getActiveList?.() ?? [];
+        const tasks = [];
+
+        for (const town_id of towns) {
+            if (!uw.ITowns?.towns?.[town_id]) continue;
+            tasks.push(this.checkPolis('ground', town_id));
+            tasks.push(this.checkPolis('naval', town_id));
+        }
+
+        await Promise.allSettled(tasks);
     };
 };
