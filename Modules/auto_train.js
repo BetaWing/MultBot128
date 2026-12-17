@@ -196,7 +196,7 @@ var AutoTrain = class extends MultUtil {
         }
     };
 
-    MIN_BATCH_LEVELS = { 1: 0.5, 2: 0.55, 3: 0.60 };
+    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.3 };
 
     _minBatchLevelFromRatio = ratio => {
         let best = 2, bestDiff = Infinity;
