@@ -7,6 +7,11 @@ var AutoTrain = class extends MultUtil {
 
     DEFAULT_MIN_BATCH_RATIO = 0.1;
 
+    SPELL_CONFIG = {
+        naval:  { id: 'call_of_the_ocean',     god: 'poseidon', favorCost: 60 },
+        ground: { id: 'fertility_improvement', god: 'hera',     favorCost: 80 },
+    };
+
     MYTHICAL_GOD = {
         minotaur:         'zeus',
         manticore:        'zeus',
@@ -538,6 +543,54 @@ var AutoTrain = class extends MultUtil {
         return toRecruit;
     };
 
+    _hasPowerActive = (town_id, power_id) => {
+        try {
+            const { fragments } = uw.MM.getFirstTownAgnosticCollectionByName('CastedPowers');
+            const models = fragments?.[town_id]?.models ?? [];
+            return models.some(p => p.attributes?.power_id === power_id);
+        } catch (e) {
+            return false;
+        }
+    };
+
+    _getGlobalFavor = (god) => {
+        try {
+            return uw.ITowns.getCurrentTown()?.gods?.()?.[god]?.favor ?? 0;
+        } catch (e) {
+            return 0;
+        }
+    };
+
+    ensureSpellBeforeTrain = async (type, town_id) => {
+        const cfg = this.SPELL_CONFIG[type];
+        if (!cfg) return false;
+
+        if (this._hasPowerActive(town_id, cfg.id)) return true;
+        if (this._getGlobalFavor(cfg.god) < cfg.favorCost) return false;
+
+        const data = {
+            power_id: cfg.id,
+            town_id: town_id,
+            target_type: 'town',
+            target_id: town_id,
+        };
+
+        try {
+            const res = await this.ajaxPostWithTimeout('frontend_bridge', 'execute', {
+                model_url: 'CastedPowers',
+                action_name: 'cast',
+                arguments: data,
+            });
+            if (res && !res.error) {
+                this.console.log(`[AutoTrain] Feitiço ${cfg.id} lançado na cidade ${uw.ITowns.towns[town_id].getName()}`);
+                return true;
+            }
+        } catch (e) {
+            this.console.log(`[AutoTrain] Erro ao lançar ${cfg.id}:`, e?.message ?? e);
+        }
+        return false;
+    };
+
     checkPolis = async (type, town_id) => {
         const order_count = this.getUnitOrdersCount(type, town_id);
         if (order_count > 6) return 0;
@@ -556,6 +609,7 @@ var AutoTrain = class extends MultUtil {
             const count = this.getTroopCount(unit, town_id);
             if (count === 0) continue;
             if (count < 0) continue;
+            await this.ensureSpellBeforeTrain(type, town_id);
             await this.buildPost(town_id, unit, count);
             return true;
         }
