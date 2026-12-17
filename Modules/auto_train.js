@@ -5,7 +5,9 @@ var AutoTrain = class extends MultUtil {
     MYTHICAL_GROUND = ['minotaur', 'manticore', 'zyklop', 'harpy', 'medusa', 'centaur', 'cerberus', 'fury', 'griffin', 'calydonian_boar', 'satyr', 'spartoi', 'ladon', 'pegasus', 'godsent'];
     MYTHICAL_NAVAL  = ['sea_monster', 'siren'];
 
-    DEFAULT_MIN_BATCH_RATIO = 0.1;
+    DEFAULT_MIN_BATCH_RATIO = 0.6;
+    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.6 };
+    MIN_SPELL_STORAGE_RATIO = 0.60;
 
     SPELL_CONFIG = {
         naval:  { id: 'call_of_the_ocean',     god: 'poseidon', favorCost: 60 },
@@ -72,7 +74,8 @@ var AutoTrain = class extends MultUtil {
 
         this.spell = this.storage.load('at_spell', false);
         this.percentual = this.storage.load('at_per', 1);
-        this.minBatchRatio = this.storage.load('at_min_batch_ratio', this.DEFAULT_MIN_BATCH_RATIO);
+        this.minBatchRatio = this.DEFAULT_MIN_BATCH_RATIO;
+        this.storage.save('at_min_batch_ratio', this.minBatchRatio);
         this.city_troops = this.storage.load('troops', {});
         this.shiftHeld = false;
         this._trainBlockedUntil = {};
@@ -203,10 +206,8 @@ var AutoTrain = class extends MultUtil {
         }
     };
 
-    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.3 };
-
     _minBatchLevelFromRatio = ratio => {
-        let best = 2, bestDiff = Infinity;
+        let best = 3, bestDiff = Infinity;
         for (const [level, r] of Object.entries(this.MIN_BATCH_LEVELS)) {
             const diff = Math.abs(r - ratio);
             if (diff < bestDiff) { bestDiff = diff; best = Number(level); }
@@ -483,6 +484,24 @@ var AutoTrain = class extends MultUtil {
         return town.getUnitOrdersCollection().where({ kind: type }).length;
     };
 
+    getBatchStorageRatio = (troop, count, town_id) => {
+        const town = uw.ITowns?.getTown?.(town_id);
+        const unitData = uw.GameData?.units?.[troop];
+        const storageCap = Number(town?.resources?.()?.storage) || 0;
+        if (!town || !unitData || storageCap <= 0 || count <= 0) return 0;
+
+        const discount = uw.GeneralModifications?.getUnitBuildResourcesModification?.(town_id, unitData) ?? 1;
+        const { wood = 0, stone = 0, iron = 0 } = unitData.resources || {};
+
+        const maxSpent = Math.max(
+            Math.round(wood * discount) * count,
+            Math.round(stone * discount) * count,
+            Math.round(iron * discount) * count
+        );
+
+        return maxSpent / storageCap;
+    };
+
     getTroopCount = (troop, town_id) => {
         const town = uw.ITowns.getTown(town_id);
         if (!this.city_troops[town_id]?.[troop]) return 0;
@@ -651,11 +670,15 @@ var AutoTrain = class extends MultUtil {
             if (!troops[unit]) continue;
             if (this._isWrongGodMythical(unit, town_id)) continue;
             if (this._isTrainBlocked(town_id, unit)) continue;
-            const count = this.getTroopCount(unit, town_id);
+            let count = this.getTroopCount(unit, town_id);
             if (count === 0) continue;
             if (count < 0) continue;
             try {
-                await this.ensureSpellBeforeTrain(type, town_id);
+                if (this.getBatchStorageRatio(unit, count, town_id) >= this.MIN_SPELL_STORAGE_RATIO) {
+                    await this.ensureSpellBeforeTrain(type, town_id);
+                    const updatedCount = this.getTroopCount(unit, town_id);
+                    if (updatedCount > 0) count = updatedCount;
+                }
                 await this.buildPost(town_id, unit, count);
             } catch (err) {
                 console.warn('[AutoTrain] Aviso ao recrutar:', err);
