@@ -5,9 +5,9 @@ var AutoTrain = class extends MultUtil {
     MYTHICAL_GROUND = ['minotaur', 'manticore', 'zyklop', 'harpy', 'medusa', 'centaur', 'cerberus', 'fury', 'griffin', 'calydonian_boar', 'satyr', 'spartoi', 'ladon', 'pegasus', 'godsent'];
     MYTHICAL_NAVAL  = ['sea_monster', 'siren'];
 
-    DEFAULT_MIN_BATCH_RATIO = 0.6;
-    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.6 };
-    MIN_SPELL_STORAGE_RATIO = 0.60;
+    DEFAULT_MIN_BATCH_RATIO = 0.9;
+    MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.9 };
+    MIN_SPELL_STORAGE_RATIO = 0.90;
 
     SPELL_CONFIG = {
         naval:  { id: 'call_of_the_ocean',     god: 'poseidon', favorCost: 60 },
