@@ -164,7 +164,7 @@ var AutoHide = class extends MultUtil {
                 }
 
                 // ── Modo ferro fixo (comportamento original) ──────
-                if (iron > 15000) {
+                if (iron > 19000) {
                     await this.storeIron(town.id, this.STORE_AMOUNT);
                 }
             } catch (e) {
