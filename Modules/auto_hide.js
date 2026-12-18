@@ -21,9 +21,9 @@
 // ══════════════════════════════════════════════════════
 var AutoHide = class extends MultUtil {
     // Quantidade fixa guardada por vez no modo ferro
-    STORE_AMOUNT = 10000;
+    STORE_AMOUNT = 1000;
     // Threshold de gatilho para o modo prata (90% do armazem)
-    SILVER_THRESHOLD = 0.9;
+    SILVER_THRESHOLD = 0.7;
     // Percentual guardado quando gatilho dispara (10% do armazem)
     SILVER_STORE_PCT = 0.1;
 
