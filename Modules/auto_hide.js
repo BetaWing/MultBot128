@@ -23,7 +23,7 @@ var AutoHide = class extends MultUtil {
     // Quantidade fixa guardada por vez no modo ferro
     STORE_AMOUNT = 1000;
     // Threshold de gatilho para o modo prata (90% do armazem)
-    SILVER_THRESHOLD = 0.7;
+    SILVER_THRESHOLD = 0.97;
     // Percentual guardado quando gatilho dispara (10% do armazem)
     SILVER_STORE_PCT = 0.1;
 
@@ -164,7 +164,7 @@ var AutoHide = class extends MultUtil {
                 }
 
                 // ── Modo ferro fixo (comportamento original) ──────
-                if (iron > 19000) {
+                if (iron > 30600) {
                     await this.storeIron(town.id, this.STORE_AMOUNT);
                 }
             } catch (e) {
