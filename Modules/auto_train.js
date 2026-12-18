@@ -30,7 +30,7 @@ var AutoTrain = class extends MultUtil {
         satyr:            'aphrodite',
         siren:            'aphrodite',
         ladon:            'ares',
-        spartoi:          'ares',
+        spartoi:            'ares',
     };
 
     SHIFT_LEVELS = {
@@ -171,6 +171,9 @@ var AutoTrain = class extends MultUtil {
                 <span style="z-index: 10; position: relative;">${this.t('at_title')} </span>
                 <button type="button" onclick="event.stopPropagation(); window.multBot.autoTrain.applyMinMaxPreset();" style="position: relative; z-index: 20; margin-left: 10px; font-size: 10px; cursor: pointer;">
                     66 BT / 263 Bigas / 1056 Arq
+                </button>
+                <button type="button" onclick="event.stopPropagation(); window.multBot.autoTrain.applyFastPreset();" style="position: relative; z-index: 20; margin-left: 6px; font-size: 10px; cursor: pointer;">
+                    123 BTR / 244 Bigas / 979 Arq
                 </button>
                 <div style="position: absolute; right: 10px; top: 4px; font-size: 10px; z-index: 10"> ${this.t('click_to_reset')} </div>
                 <span class="command_count"></span>
@@ -426,15 +429,9 @@ var AutoTrain = class extends MultUtil {
         uw.$('#auto_train_title').css('filter', isTownActive ? 'brightness(100%) saturate(186%) hue-rotate(241deg)' : '');
     };
 
-    applyMinMaxPreset = () => {
+    _applyPreset = (preset) => {
         const town = uw.ITowns.getCurrentTown();
         const town_id = town.getId();
-
-        const preset = {
-            big_transporter: 66,
-            chariot: 263,
-            archer: 1056,
-        };
 
         const total_pop = this.getTotalPopulation(town_id);
         const { units } = uw.GameData;
@@ -463,6 +460,22 @@ var AutoTrain = class extends MultUtil {
 
         this.updatePolisInSettings(town_id);
         this.storage.save('troops', this.city_troops);
+    };
+
+    applyMinMaxPreset = () => {
+        this._applyPreset({
+            big_transporter: 66,
+            chariot: 263,
+            archer: 1056,
+        });
+    };
+
+    applyFastPreset = () => {
+        this._applyPreset({
+            small_transporter: 123,
+            chariot: 244,
+            archer: 979,
+        });
     };
 
     trigger = () => {
