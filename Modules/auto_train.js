@@ -7,7 +7,7 @@ var AutoTrain = class extends MultUtil {
 
     DEFAULT_MIN_BATCH_RATIO = 0.9;
     MIN_BATCH_LEVELS = { 1: 0.05, 2: 0.1, 3: 0.9 };
-    MIN_SPELL_STORAGE_RATIO = 0.90;
+    MIN_SPELL_STORAGE_RATIO = 0.85;
 
     SPELL_CONFIG = {
         naval:  { id: 'call_of_the_ocean',     god: 'poseidon', favorCost: 60 },
