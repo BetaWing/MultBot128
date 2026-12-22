@@ -49,7 +49,7 @@ var MultTools = class extends MultUtil {
                         <p style="margin:0 0 6px;font-size:11px;color:#888;">${this.t('mt_rename_desc')}</p>
                         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
                             <label style="font-size:11px;font-weight:bold;" for="mt_rename_prefix_input">${this.t('mt_rename_prefix_label')}</label>
-                            <input id="mt_rename_prefix_input" type="text" maxlength="12" autocomplete="off"
+                            <input id="mt_rename_prefix_input" type="text" maxlength="20" autocomplete="off"
                                 value="${this.escapeHtml(prefix)}"
                                 placeholder="OC"
                                 style="width:90px;padding:3px 5px;font-size:11px;" />
