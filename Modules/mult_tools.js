@@ -165,7 +165,7 @@ var MultTools = class extends MultUtil {
        avisa o usuário ou cai no padrão "OC"). */
     _sanitizePrefix = (raw) => {
         if (typeof raw !== 'string') return null;
-        const cleaned = raw.trim().replace(/\s+/g, ' ').slice(0, 12);
+        const cleaned = raw.trim().replace(/\s+/g, ' ').slice(0, 20);
         if (cleaned.length === 0) return null;
         return /^[A-Za-z0-9 _-]+$/.test(cleaned) ? cleaned : null;
     };
