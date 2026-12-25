@@ -175,6 +175,9 @@ var AutoTrain = class extends MultUtil {
                 <button type="button" onclick="event.stopPropagation(); window.multBot.autoTrain.applyFastPreset();" style="position: relative; z-index: 20; margin-left: 6px; font-size: 10px; cursor: pointer;">
                     123 BTR / 244 Bigas / 979 Arq
                 </button>
+                <button type="button" onclick="event.stopPropagation(); window.multBot.autoTrain.applyFastPreset();" style="position: relative; z-index: 20; margin-left: 6px; font-size: 10px; cursor: pointer;">
+                    139 BTR / 336 Bigas / 880 Arq
+                </button>
                 <div style="position: absolute; right: 10px; top: 4px; font-size: 10px; z-index: 10"> ${this.t('click_to_reset')} </div>
                 <span class="command_count"></span>
             </div>
@@ -470,6 +473,14 @@ var AutoTrain = class extends MultUtil {
         });
     };
 
+    applyFastPreset = () => {
+        this._applyPreset({
+            small_transporter: 123,
+            chariot: 244,
+            archer: 979,
+        });
+    };
+    
     applyFastPreset = () => {
         this._applyPreset({
             small_transporter: 139,
