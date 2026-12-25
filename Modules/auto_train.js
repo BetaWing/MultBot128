@@ -472,9 +472,9 @@ var AutoTrain = class extends MultUtil {
 
     applyFastPreset = () => {
         this._applyPreset({
-            small_transporter: 123,
-            chariot: 244,
-            archer: 979,
+            small_transporter: 139,
+            chariot: 336,
+            archer: 880,
         });
     };
 
